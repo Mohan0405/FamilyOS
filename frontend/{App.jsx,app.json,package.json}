@@ -1,0 +1,1099 @@
+import { useState } from "react";
+
+const css = `
+  @import url('https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@300;400;500;700;800;900&family=Instrument+Serif:ital@0;1&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #06080d;
+    --s1:      #0c0f16;
+    --s2:      #12161f;
+    --s3:      #181d28;
+    --s4:      #1f2535;
+    --border:  rgba(255,255,255,0.05);
+    --border2: rgba(255,255,255,0.09);
+    --border3: rgba(255,255,255,0.14);
+    --gold:    #e8b84b;
+    --goldf:   #f5d07a;
+    --blue:    #4f8ef5;
+    --bluef:   #7ab3ff;
+    --teal:    #26c4b0;
+    --tealf:   #5de8d8;
+    --green:   #3dca7a;
+    --greenf:  #6ee89e;
+    --red:     #e85454;
+    --redf:    #ff8080;
+    --purple:  #9b6ef5;
+    --purplef: #c4a0ff;
+    --orange:  #e8874b;
+    --pink:    #e84b8a;
+    --text:    #ede9df;
+    --t2:      #7d7a96;
+    --t3:      #3d3a52;
+    --font:    'Cabinet Grotesk', sans-serif;
+    --serif:   'Instrument Serif', serif;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: var(--font);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+  }
+
+  /* ── AMBIENT ── */
+  .amb {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .amb-o {
+    position: absolute; border-radius: 50%;
+    filter: blur(120px); opacity: 0.09;
+  }
+  .a1 { width: 400px; height: 400px; background: #1a4080; top: -150px; right: -150px; }
+  .a2 { width: 300px; height: 300px; background: #402a08; bottom: 200px; left: -120px; opacity: 0.12; }
+  .a3 { width: 250px; height: 250px; background: #083a32; top: 45%; right: -80px; }
+  .a4 { width: 200px; height: 200px; background: #300a50; top: 70%; left: -60px; }
+
+  /* subtle grain */
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .body { position: relative; z-index: 1; padding-bottom: 96px; }
+
+  /* ── HEADER ── */
+  .hdr {
+    padding: 58px 20px 0;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .hdr-eyebrow {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--t3); margin-bottom: 6px; font-weight: 500;
+  }
+  .hdr-wordmark {
+    font-family: var(--serif); font-size: 32px; line-height: 1;
+    color: var(--text); letter-spacing: -0.5px;
+  }
+  .hdr-wordmark em { color: var(--gold); font-style: italic; }
+  .hdr-tagline { font-size: 11px; color: var(--t2); margin-top: 5px; font-weight: 400; letter-spacing: 0.3px; }
+
+  .hdr-r { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--s2); border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; cursor: pointer; position: relative;
+    transition: all 0.2s;
+  }
+  .icon-btn:hover { background: var(--s3); }
+  .ndot { position: absolute; top: 8px; right: 8px; width: 6px; height: 6px; background: var(--red); border-radius: 50%; border: 1.5px solid var(--bg); }
+
+  .avs { display: flex; }
+  .av {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900; border: 2px solid var(--bg);
+  }
+  .av + .av { margin-left: -10px; }
+  .avp { background: linear-gradient(135deg, #e8b84b, #e84b8a); color: #000; }
+  .avm { background: linear-gradient(135deg, #4f8ef5, #26c4b0); color: #000; }
+
+  /* ── SECTION ── */
+  .sec { padding: 20px 16px 0; }
+  .sec-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .sec-lbl {
+    font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--t3); font-weight: 700;
+  }
+  .sec-action { font-size: 11px; color: var(--blue); font-weight: 600; cursor: pointer; }
+
+  /* ── WEATHER TESLA ROW ── */
+  .top2 { display: flex; gap: 10px; padding: 0 16px; }
+
+  .wx {
+    flex: 1.6;
+    background: linear-gradient(145deg, #0b1828 0%, #0e2038 100%);
+    border: 1px solid rgba(79,142,245,0.12);
+    border-radius: 22px; padding: 18px; position: relative; overflow: hidden;
+  }
+  .wx::before {
+    content: ''; position: absolute; bottom: -30px; right: -30px;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(79,142,245,0.12), transparent);
+  }
+  .wx-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .wx-deg { font-size: 36px; font-weight: 900; color: var(--bluef); line-height: 1; letter-spacing: -2px; }
+  .wx-em { font-size: 28px; }
+  .wx-desc { font-size: 11px; color: var(--t2); margin-top: 8px; }
+  .wx-loc { font-size: 9px; color: var(--t3); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+  .wx-pills { display: flex; gap: 6px; margin-top: 10px; }
+  .wx-pill { font-size: 10px; background: rgba(79,142,245,0.08); color: var(--bluef); padding: 3px 8px; border-radius: 20px; }
+
+  .tsl {
+    flex: 1;
+    background: linear-gradient(145deg, #0a1e10 0%, #0d2414 100%);
+    border: 1px solid rgba(61,202,122,0.12);
+    border-radius: 22px; padding: 16px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .tsl::before {
+    content: ''; position: absolute; top: -20px; right: -20px;
+    width: 80px; height: 80px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(61,202,122,0.1), transparent);
+  }
+  .tsl-lbl { font-size: 9px; color: var(--t3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .tsl-pct { font-size: 30px; font-weight: 900; color: var(--greenf); letter-spacing: -2px; line-height: 1; }
+  .tsl-sub { font-size: 10px; color: var(--t2); margin-top: 4px; }
+  .bat { height: 3px; background: var(--s4); border-radius: 2px; margin-top: 12px; overflow: hidden; }
+  .bat-f { height: 100%; background: linear-gradient(90deg, var(--green), var(--greenf)); border-radius: 2px; transition: width 0.8s ease; }
+  .tsl-ic { font-size: 14px; position: absolute; top: 14px; right: 14px; }
+
+  /* ── ALEXA SMART HOME ── */
+  .dev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+
+  .dc {
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 20px; padding: 15px; cursor: pointer;
+    transition: all 0.22s; position: relative; overflow: hidden;
+  }
+  .dc.on {
+    background: linear-gradient(145deg, #1c1900, #161500);
+    border-color: rgba(232,184,75,0.2);
+  }
+  .dc::after {
+    content: ''; position: absolute; bottom: -20px; right: -20px;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,184,75,0.08), transparent);
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .dc.on::after { opacity: 1; }
+  .dc-top { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .dc-em { font-size: 22px; }
+  .tog {
+    width: 30px; height: 17px; border-radius: 9px;
+    background: var(--s4); border: none; cursor: pointer;
+    position: relative; transition: background 0.2s; flex-shrink: 0;
+  }
+  .tog.on { background: var(--gold); }
+  .tog::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 13px; height: 13px; background: rgba(255,255,255,0.9);
+    border-radius: 50%; transition: transform 0.2s;
+  }
+  .tog.on::after { transform: translateX(13px); }
+  .dc-name { font-size: 12px; font-weight: 700; }
+  .dc-val { font-size: 10px; color: var(--t2); margin-top: 3px; }
+  .dc-val.on { color: var(--goldf); }
+
+  /* Roborock */
+  .robo {
+    margin: 10px 16px 0;
+    background: linear-gradient(145deg, #0a1c20, #0d2228);
+    border: 1px solid rgba(38,196,176,0.15);
+    border-radius: 20px; padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .robo-em { font-size: 34px; flex-shrink: 0; }
+  .robo-info { flex: 1; }
+  .robo-name { font-size: 13px; font-weight: 800; }
+  .robo-sub { font-size: 11px; color: var(--t2); margin-top: 2px; }
+  .robo-bat { font-size: 10px; color: var(--greenf); margin-top: 3px; font-weight: 600; }
+  .robo-btns { display: flex; flex-direction: column; gap: 6px; }
+  .rb {
+    padding: 8px 14px; border-radius: 11px; border: none;
+    font-size: 11px; font-weight: 800; cursor: pointer;
+    font-family: var(--font); transition: all 0.2s; white-space: nowrap;
+  }
+  .rb-go { background: var(--teal); color: #000; }
+  .rb-go:hover { background: var(--tealf); }
+  .rb-dock { background: var(--s4); color: var(--t2); }
+
+  /* ── FINANCE CARDS ── */
+  .fin3 { display: flex; gap: 8px; padding: 0 16px; }
+  .fcard {
+    flex: 1; background: var(--s1); border: 1px solid var(--border);
+    border-radius: 18px; padding: 14px 12px;
+  }
+  .fc-l { font-size: 9px; color: var(--t3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; font-weight: 700; }
+  .fc-v { font-size: 20px; font-weight: 900; letter-spacing: -0.5px; }
+  .fc-s { font-size: 10px; color: var(--t2); margin-top: 3px; }
+  .fc-d { font-size: 10px; margin-top: 5px; font-weight: 700; }
+  .up { color: var(--redf); } .dn { color: var(--greenf); }
+
+  /* CC cards */
+  .cc-list { display: flex; flex-direction: column; gap: 9px; padding: 0 16px; }
+  .cc {
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 18px; padding: 14px 15px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .cc-ico { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .cc-n { font-size: 13px; font-weight: 700; }
+  .cc-d { font-size: 10px; color: var(--t2); margin-top: 2px; }
+  .tag { display: inline-block; margin-top: 4px; font-size: 9px; padding: 2px 7px; border-radius: 20px; font-weight: 700; letter-spacing: 0.3px; }
+  .tag-on { background: rgba(61,202,122,0.12); color: var(--greenf); }
+  .tag-off { background: rgba(232,84,84,0.12); color: var(--redf); }
+  .cc-r { text-align: right; margin-left: auto; }
+  .cc-a { font-size: 15px; font-weight: 800; }
+  .dchip { display: inline-block; margin-top: 4px; font-size: 9px; padding: 2px 8px; border-radius: 20px; font-weight: 700; }
+  .dok { background: rgba(61,202,122,0.1); color: var(--greenf); }
+  .dwarn { background: rgba(232,184,75,0.1); color: var(--goldf); }
+  .durg { background: rgba(232,84,84,0.1); color: var(--redf); }
+
+  /* loan optimizer */
+  .loan-card {
+    margin: 0 16px;
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 20px; padding: 18px;
+  }
+  .loan-title { font-size: 13px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .loan-rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .loan-row { display: flex; justify-content: space-between; align-items: center; }
+  .lr-name { font-size: 12px; color: var(--t2); }
+  .lr-right { display: flex; align-items: center; gap: 8px; }
+  .lr-amt { font-size: 13px; font-weight: 700; }
+  .lr-apr { font-size: 10px; color: var(--redf); background: rgba(232,84,84,0.08); padding: 2px 7px; border-radius: 20px; font-weight: 700; }
+  .slider-row { margin-bottom: 14px; }
+  .slider-lbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--t2); margin-bottom: 8px; }
+  .slider-lbl span { color: var(--goldf); font-weight: 700; }
+  input[type=range] {
+    width: 100%; accent-color: var(--gold);
+    height: 4px; border-radius: 2px; cursor: pointer;
+  }
+  .loan-result {
+    background: linear-gradient(135deg, #0e1c10, #101e12);
+    border: 1px solid rgba(61,202,122,0.15);
+    border-radius: 14px; padding: 12px 14px;
+  }
+  .lr-head { font-size: 11px; color: var(--t2); margin-bottom: 8px; }
+  .lr-stats { display: flex; gap: 14px; }
+  .lrs { flex: 1; }
+  .lrs-v { font-size: 16px; font-weight: 900; color: var(--greenf); }
+  .lrs-l { font-size: 9px; color: var(--t3); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 2px; }
+
+  /* ── PURCHASE ADVISOR ── */
+  .adv {
+    margin: 0 16px;
+    background: linear-gradient(145deg, #110d20, #180f28);
+    border: 1.5px dashed rgba(155,110,245,0.3);
+    border-radius: 22px; padding: 20px; text-align: center; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .adv:hover { border-color: rgba(155,110,245,0.6); }
+  .adv-em { font-size: 30px; margin-bottom: 8px; }
+  .adv-t { font-size: 15px; font-weight: 900; color: var(--purplef); }
+  .adv-s { font-size: 11px; color: var(--t2); margin-top: 5px; line-height: 1.6; }
+  .adv-modes { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+  .adv-m {
+    padding: 6px 12px; border-radius: 20px; font-size: 10px; font-weight: 700;
+    background: rgba(155,110,245,0.08); color: var(--purplef);
+    border: 1px solid rgba(155,110,245,0.18);
+  }
+
+  /* verdict cards */
+  .verdicts { display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
+  .vcard {
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px 15px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .vbadge { padding: 5px 10px; border-radius: 10px; font-size: 11px; font-weight: 900; flex-shrink: 0; white-space: nowrap; margin-top: 1px; }
+  .vgo { background: rgba(61,202,122,0.15); color: var(--greenf); }
+  .vno { background: rgba(232,84,84,0.15); color: var(--redf); }
+  .vmay { background: rgba(232,184,75,0.15); color: var(--goldf); }
+  .vp { font-size: 13px; font-weight: 700; }
+  .vpr { font-size: 10px; color: var(--t2); margin-top: 2px; }
+  .vrs { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .vr { font-size: 11px; color: var(--t2); }
+  .vr::before { content: '· '; color: var(--t3); }
+
+  /* ── RECEIPT ── */
+  .scan {
+    margin: 0 16px;
+    background: linear-gradient(145deg, #110d1c, #160f22);
+    border: 1.5px dashed rgba(155,110,245,0.2);
+    border-radius: 22px; padding: 20px; text-align: center; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .scan:hover { border-color: rgba(155,110,245,0.45); }
+  .scan-em { font-size: 26px; margin-bottom: 7px; }
+  .scan-t { font-size: 14px; font-weight: 800; color: var(--purplef); }
+  .scan-s { font-size: 11px; color: var(--t2); margin-top: 4px; line-height: 1.5; }
+
+  .rxs { display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
+  .rx {
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 15px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .rx-ic { width: 38px; height: 38px; background: var(--s2); border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+  .rx-s { font-size: 13px; font-weight: 700; }
+  .rx-d { font-size: 10px; color: var(--t2); margin-top: 2px; }
+  .rx-c { display: inline-block; margin-top: 3px; font-size: 9px; background: rgba(79,142,245,0.08); color: var(--bluef); padding: 2px 7px; border-radius: 20px; font-weight: 700; }
+  .rx-a { margin-left: auto; font-size: 15px; font-weight: 800; }
+
+  /* ── PANTRY ── */
+  .pantry-score {
+    margin: 0 16px;
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .ps-circle {
+    width: 56px; height: 56px; border-radius: 16px; flex-shrink: 0;
+    background: linear-gradient(135deg, #0e2a14, #122814);
+    border: 2px solid rgba(61,202,122,0.25);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ps-num { font-size: 20px; font-weight: 900; color: var(--greenf); line-height: 1; }
+  .ps-den { font-size: 9px; color: var(--t3); }
+  .ps-title { font-size: 13px; font-weight: 700; }
+  .ps-sub { font-size: 11px; color: var(--t2); margin-top: 3px; line-height: 1.5; }
+
+  .pans { display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
+  .pan {
+    background: var(--s1); border-radius: 14px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+    border-left: 3px solid transparent;
+  }
+  .p-low { border-left-color: var(--red); }
+  .p-soon { border-left-color: var(--gold); }
+  .p-ok { border-left-color: var(--green); }
+  .pan-name { font-size: 13px; font-weight: 700; flex: 1; }
+  .pan-sub { font-size: 10px; color: var(--t2); margin-top: 2px; }
+  .pan-score { background: var(--s2); border-radius: 9px; padding: 5px 9px; flex-shrink: 0; text-align: center; }
+  .pan-sn { font-size: 13px; font-weight: 900; }
+  .pan-sl { font-size: 8px; color: var(--t3); letter-spacing: 1px; }
+  .pbadge { margin-left: 6px; font-size: 9px; padding: 3px 8px; border-radius: 20px; font-weight: 700; flex-shrink: 0; }
+  .pb-low { background: rgba(232,84,84,0.1); color: var(--redf); }
+  .pb-soon { background: rgba(232,184,75,0.1); color: var(--goldf); }
+  .pb-ok { background: rgba(61,202,122,0.1); color: var(--greenf); }
+
+  /* ── AMAZON RETURNS ── */
+  .ret-list { display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
+  .ret {
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 15px; padding: 13px 15px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .ret-ic { font-size: 22px; flex-shrink: 0; }
+  .ret-name { font-size: 13px; font-weight: 700; flex: 1; }
+  .ret-sub { font-size: 10px; color: var(--t2); margin-top: 2px; }
+  .ret-badge { font-size: 10px; padding: 4px 10px; border-radius: 20px; font-weight: 700; flex-shrink: 0; }
+  .ret-urg { background: rgba(232,84,84,0.12); color: var(--redf); }
+  .ret-warn { background: rgba(232,184,75,0.12); color: var(--goldf); }
+  .ret-ok { background: rgba(61,202,122,0.12); color: var(--greenf); }
+
+  /* ── DOCUMENT VAULT ── */
+  .vault-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+  .vc {
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 18px; padding: 14px; cursor: pointer; transition: all 0.2s;
+  }
+  .vc:hover { border-color: var(--border3); transform: translateY(-1px); }
+  .vc.exp { border-color: rgba(232,184,75,0.2); background: linear-gradient(145deg, #1a1800, #161500); }
+  .vc-top { display: flex; justify-content: space-between; margin-bottom: 9px; }
+  .vc-em { font-size: 22px; }
+  .vc-st { font-size: 9px; padding: 2px 7px; border-radius: 20px; font-weight: 700; }
+  .st-ok { background: rgba(61,202,122,0.1); color: var(--greenf); }
+  .st-exp { background: rgba(232,184,75,0.1); color: var(--goldf); }
+  .vc-n { font-size: 12px; font-weight: 700; }
+  .vc-s { font-size: 10px; color: var(--t2); margin-top: 2px; }
+  .vc-e { font-size: 10px; color: var(--t3); margin-top: 6px; }
+  .vc-add {
+    background: transparent; border: 1.5px dashed rgba(255,255,255,0.07);
+    border-radius: 18px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 5px;
+    min-height: 108px; cursor: pointer; transition: all 0.2s;
+  }
+  .vc-add:hover { border-color: rgba(255,255,255,0.15); }
+  .vc-add-em { font-size: 20px; opacity: 0.25; }
+  .vc-add-t { font-size: 11px; color: var(--t3); }
+
+  /* ── TAX ASSISTANT ── */
+  .tax-card {
+    margin: 0 16px;
+    background: linear-gradient(145deg, #0e1820, #111e28);
+    border: 1px solid rgba(79,142,245,0.15);
+    border-radius: 20px; padding: 18px;
+  }
+  .tax-hd { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .tax-title { font-size: 13px; font-weight: 800; }
+  .tax-year { font-size: 10px; color: var(--t2); margin-top: 3px; }
+  .tax-badge { font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 20px; background: rgba(61,202,122,0.12); color: var(--greenf); }
+  .tax-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .tax-row { display: flex; justify-content: space-between; align-items: center; }
+  .tax-lbl { font-size: 11px; color: var(--t2); display: flex; align-items: center; gap: 6px; }
+  .tax-val { font-size: 12px; font-weight: 700; }
+  .tax-divider { height: 1px; background: var(--border); margin: 4px 0; }
+  .tax-result {
+    background: linear-gradient(135deg, #0e2418, #102a1c);
+    border: 1px solid rgba(61,202,122,0.2);
+    border-radius: 14px; padding: 14px; text-align: center;
+  }
+  .tr-lbl { font-size: 10px; color: var(--t2); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .tr-amt { font-size: 28px; font-weight: 900; color: var(--greenf); letter-spacing: -1px; }
+  .tr-sub { font-size: 10px; color: var(--t3); margin-top: 4px; }
+  .tax-flags { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .tf { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--t2); }
+  .tf-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .tf-ok { background: var(--green); }
+  .tf-warn { background: var(--gold); }
+  .tf-miss { background: var(--red); }
+
+  /* ── HEALTH ── */
+  .health2 { display: flex; gap: 10px; padding: 0 16px; }
+  .hc {
+    flex: 1; background: var(--s1); border: 1px solid var(--border);
+    border-radius: 20px; padding: 15px; overflow: hidden;
+  }
+  .hc-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .hc-av { width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; }
+  .hcp .hc-av { background: linear-gradient(135deg, var(--gold), var(--pink)); color: #000; }
+  .hcm .hc-av { background: linear-gradient(135deg, var(--blue), var(--teal)); color: #000; }
+  .hc-name { font-size: 12px; font-weight: 700; }
+  .hc-dev { font-size: 9px; color: var(--t3); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+  .hc-stats { display: flex; flex-direction: column; gap: 8px; }
+  .hcs { display: flex; justify-content: space-between; align-items: center; }
+  .hcs-l { font-size: 10px; color: var(--t2); display: flex; align-items: center; gap: 4px; }
+  .hcs-v { font-size: 12px; font-weight: 800; }
+
+  /* ── TRAVEL ── */
+  .trips { display: flex; flex-direction: column; gap: 10px; padding: 0 16px; }
+  .trip {
+    background: linear-gradient(145deg, #0b1a24, #0e2030);
+    border: 1px solid rgba(38,196,176,0.13);
+    border-radius: 20px; padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .trip-em { font-size: 30px; flex-shrink: 0; }
+  .trip-n { font-size: 14px; font-weight: 800; }
+  .trip-d { font-size: 11px; color: var(--t2); margin-top: 3px; }
+  .trip-b { margin-left: auto; flex-shrink: 0; font-size: 10px; padding: 5px 12px; border-radius: 20px; background: rgba(38,196,176,0.1); color: var(--tealf); font-weight: 700; }
+
+  /* ── KIDS GROWTH ── */
+  .growth-card {
+    margin: 0 16px;
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 20px; padding: 18px;
+  }
+  .g-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .g-title { font-size: 13px; font-weight: 800; }
+  .g-add { font-size: 11px; color: var(--blue); font-weight: 700; cursor: pointer; }
+  .g-stats { display: flex; gap: 10px; margin-bottom: 14px; }
+  .g-stat {
+    flex: 1; background: var(--s2); border-radius: 14px; padding: 12px; text-align: center;
+  }
+  .g-val { font-size: 20px; font-weight: 900; }
+  .g-lbl { font-size: 9px; color: var(--t3); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 3px; }
+  .g-delta { font-size: 10px; margin-top: 4px; font-weight: 700; }
+  /* simple chart */
+  .g-chart { display: flex; align-items: flex-end; gap: 6px; height: 50px; }
+  .g-bar { flex: 1; border-radius: 4px 4px 0 0; transition: height 0.5s ease; }
+  .g-chart-lbl { display: flex; justify-content: space-between; margin-top: 4px; }
+  .g-cl { font-size: 9px; color: var(--t3); }
+
+  /* ── SUBSCRIPTIONS ── */
+  .subs { display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
+  .sub {
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .sub-em { font-size: 20px; width: 34px; text-align: center; flex-shrink: 0; }
+  .sub-n { font-size: 13px; font-weight: 700; flex: 1; }
+  .sub-d { font-size: 10px; color: var(--t2); margin-top: 2px; }
+  .sub-a { font-size: 14px; font-weight: 800; }
+
+  /* ── XOOM ── */
+  .xoom {
+    margin: 0 16px;
+    background: linear-gradient(145deg, #0a1e1e, #0c2424);
+    border: 1px solid rgba(38,196,176,0.13);
+    border-radius: 20px; padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .xoom-em { font-size: 26px; flex-shrink: 0; }
+  .xoom-info { flex: 1; }
+  .xoom-t { font-size: 13px; font-weight: 800; }
+  .xoom-s { font-size: 11px; color: var(--t2); margin-top: 3px; }
+  .xoom-badge { font-size: 10px; padding: 5px 12px; border-radius: 20px; background: rgba(38,196,176,0.1); color: var(--tealf); font-weight: 700; flex-shrink: 0; }
+
+  /* ── BOTTOM NAV ── */
+  .bnav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: rgba(6,8,13,0.95); backdrop-filter: blur(32px);
+    border-top: 1px solid var(--border);
+    padding: 10px 4px 32px;
+    display: flex; justify-content: space-around; z-index: 100;
+  }
+  .bn { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; opacity: 0.28; transition: opacity 0.2s; padding: 4px 6px; }
+  .bn.on { opacity: 1; }
+  .bn-em { font-size: 20px; }
+  .bn-l { font-size: 8px; letter-spacing: 1px; text-transform: uppercase; color: var(--t3); font-weight: 700; }
+  .bn.on .bn-l { color: var(--goldf); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fu { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .fu { animation: fu 0.45s cubic-bezier(0.22,1,0.36,1) forwards; opacity: 0; }
+  .fu:nth-child(1){animation-delay:0.04s} .fu:nth-child(2){animation-delay:0.09s}
+  .fu:nth-child(3){animation-delay:0.14s} .fu:nth-child(4){animation-delay:0.19s}
+  .fu:nth-child(5){animation-delay:0.24s} .fu:nth-child(6){animation-delay:0.29s}
+  .fu:nth-child(7){animation-delay:0.34s} .fu:nth-child(8){animation-delay:0.39s}
+  .fu:nth-child(9){animation-delay:0.44s}
+
+  .spacer { height: 20px; }
+`;
+
+const DEVICES = [
+  {id:1,em:"💡",name:"Living Room",val:"3 lights on",on:true},
+  {id:2,em:"❄️",name:"Thermostat",val:"72°F · cool",on:true},
+  {id:3,em:"🔒",name:"Front Door",val:"Locked",on:false},
+  {id:4,em:"📺",name:"TV",val:"Off",on:false},
+  {id:5,em:"🌀",name:"Ceiling Fan",val:"2 running",on:true},
+  {id:6,em:"💧",name:"Water Heater",val:"Standby",on:false},
+];
+
+const CARDS = [
+  {em:"🏦",name:"Chase Sapphire",due:"May 5",days:4,amt:"$2,140",auto:true,col:"#4f8ef5"},
+  {em:"💳",name:"JPMorgan Flex",due:"May 12",days:11,amt:"$834",auto:true,col:"#e8b84b"},
+  {em:"🃏",name:"Amex Gold",due:"May 18",days:17,amt:"$1,205",auto:false,col:"#f5d07a"},
+];
+
+const RECEIPTS = [
+  {store:"Publix",em:"🛒",date:"Today, 11:42am",amt:"$87.43",cat:"Groceries"},
+  {store:"Costco",em:"📦",date:"Yesterday",amt:"$134.20",cat:"Household"},
+  {store:"Walgreens",em:"💊",date:"Apr 28",amt:"$23.50",cat:"Health"},
+  {store:"Amazon",em:"📬",date:"Apr 26",amt:"$67.99",cat:"Online"},
+];
+
+const PANTRY = [
+  {name:"Milk",sub:"Last bought 8 days ago",type:"low",score:82,sc:"#3dca7a"},
+  {name:"Bread",sub:"1 loaf remaining",type:"low",score:44,sc:"#e85454"},
+  {name:"Eggs",sub:"Restock in ~3 days",type:"soon",score:91,sc:"#3dca7a"},
+  {name:"Doritos",sub:"Well stocked",type:"ok",score:18,sc:"#e85454"},
+  {name:"Greek Yogurt",sub:"Plenty left",type:"ok",score:88,sc:"#3dca7a"},
+];
+
+const DOCS = [
+  {em:"🛂",name:"Passport",sub:"Pooja · US",exp:"Mar 2029",st:"ok"},
+  {em:"🪪",name:"Driver License",sub:"Florida",exp:"Aug 2026",st:"exp"},
+  {em:"📋",name:"I-797A",sub:"Immigration",exp:"Active",st:"ok"},
+  {em:"🏥",name:"Health Insurance",sub:"Family plan",exp:"Jan 2027",st:"ok"},
+  {em:"📄",name:"W2 · 2024",sub:"Both employers",exp:"Filed ✓",st:"ok"},
+  {em:"🚗",name:"Vehicle Reg",sub:"Tesla · FL",exp:"Dec 2026",st:"ok"},
+  {em:"📋",name:"Term Life",sub:"$500K · 20yr",exp:"Active",st:"ok"},
+  {em:"🎓",name:"FL Prepaid",sub:"Child · College",exp:"Active",st:"ok"},
+];
+
+const RETURNS = [
+  {em:"🎧",name:"Sony WH-1000XM5",sub:"Ordered Apr 20",badge:"3 days left",type:"urg"},
+  {em:"👟",name:"Nike Air Max",sub:"Ordered Apr 24",badge:"11 days left",type:"warn"},
+  {em:"📦",name:"Instant Pot Lid",sub:"Ordered Apr 28",badge:"26 days left",type:"ok"},
+];
+
+const HEALTH_P = [
+  {em:"👟",lbl:"Steps",val:"8,432",col:"#4f8ef5"},
+  {em:"❤️",lbl:"Heart",val:"68 bpm",col:"#e85454"},
+  {em:"😴",lbl:"Sleep",val:"7h 12m",col:"#9b6ef5"},
+  {em:"🔥",lbl:"Calories",val:"1,840",col:"#e8874b"},
+];
+const HEALTH_M = [
+  {em:"👟",lbl:"Steps",val:"11,204",col:"#4f8ef5"},
+  {em:"❤️",lbl:"Heart",val:"72 bpm",col:"#e85454"},
+  {em:"😴",lbl:"Sleep",val:"6h 45m",col:"#9b6ef5"},
+  {em:"⚡",lbl:"Body Bat",val:"74%",col:"#3dca7a"},
+];
+
+const TRIPS = [
+  {em:"✈️",dest:"Chicago, IL",dates:"May 15 – 18",days:"14 days"},
+  {em:"🏖️",dest:"Miami, FL",dates:"Jun 28 – Jul 2",days:"58 days"},
+];
+
+const SUBS = [
+  {em:"📺",name:"Netflix",date:"Renews May 8",amt:"$22.99"},
+  {em:"🎵",name:"Spotify Family",date:"Renews May 14",amt:"$16.99"},
+  {em:"☁️",name:"iCloud 2TB",date:"Renews May 1",amt:"$9.99"},
+  {em:"🤖",name:"Claude Pro",date:"Renews May 22",amt:"$20.00"},
+];
+
+const NAV = [
+  {em:"🏠",lbl:"Home"},{em:"💰",lbl:"Finance"},
+  {em:"⚡",lbl:"Devices"},{em:"🛒",lbl:"Pantry"},
+  {em:"🗂️",lbl:"Vault"},{em:"❤️",lbl:"Health"},
+  {em:"✈️",lbl:"More"},
+];
+
+const GROWTH_DATA = [38,40,42,44,46,48];
+const GROWTH_LABELS = ["Jan","Feb","Mar","Apr","May","Jun"];
+const maxG = Math.max(...GROWTH_DATA);
+
+export default function FamilyOS() {
+  const [nav, setNav] = useState(0);
+  const [togs, setTogs] = useState({1:true,2:true,3:false,4:false,5:true,6:false});
+  const [roboOn, setRoboOn] = useState(false);
+  const [extra, setExtra] = useState(300);
+  const tog = id => setTogs(t=>({...t,[id]:!t[id]}));
+  const dc = d => d<=5?"durg":d<=10?"dwarn":"dok";
+  const months = Math.round((2140+1205+834) / (extra + 150));
+  const saved = Math.round(extra * months * 0.18);
+
+  return (
+    <>
+      <style>{css}</style>
+      <div className="app">
+        <div className="amb">
+          <div className="amb-o a1"/><div className="amb-o a2"/>
+          <div className="amb-o a3"/><div className="amb-o a4"/>
+        </div>
+        <div className="grain"/>
+
+        <div className="body">
+
+          {/* HEADER */}
+          <div className="hdr fu">
+            <div>
+              <div className="hdr-eyebrow">Friday · May 1, 2026</div>
+              <div className="hdr-wordmark"><em>Family</em> OS</div>
+              <div className="hdr-tagline">Pooja & Mohan · Home</div>
+            </div>
+            <div className="hdr-r">
+              <div className="icon-btn">🔔<div className="ndot"/></div>
+              <div className="avs">
+                <div className="av avp">P</div>
+                <div className="av avm">M</div>
+              </div>
+            </div>
+          </div>
+
+          {/* WEATHER + TESLA */}
+          <div className="top2 fu">
+            <div className="wx">
+              <div className="wx-top">
+                <div>
+                  <div className="wx-deg">83°</div>
+                  <div className="wx-desc">Partly cloudy · Humid</div>
+                  <div className="wx-loc">Florida · Home</div>
+                </div>
+                <div className="wx-em">⛅</div>
+              </div>
+              <div className="wx-pills">
+                <div className="wx-pill">H: 88°</div>
+                <div className="wx-pill">L: 74°</div>
+                <div className="wx-pill">Rain 20%</div>
+              </div>
+            </div>
+            <div className="tsl">
+              <div>
+                <div className="tsl-ic">🚗</div>
+                <div className="tsl-lbl">TESLA</div>
+                <div className="tsl-pct">78%</div>
+                <div className="tsl-sub">Charging · Home</div>
+              </div>
+              <div className="bat"><div className="bat-f" style={{width:"78%"}}/></div>
+            </div>
+          </div>
+
+          {/* SMART HOME */}
+          <div className="sec fu">
+            <div className="sec-row">
+              <div className="sec-lbl">Smart Home · Alexa</div>
+              <div className="sec-action">Routines</div>
+            </div>
+          </div>
+          <div className="dev-grid fu">
+            {DEVICES.map(d=>(
+              <div key={d.id} className={`dc ${togs[d.id]?"on":""}`}>
+                <div className="dc-top">
+                  <div className="dc-em">{d.em}</div>
+                  <button className={`tog ${togs[d.id]?"on":""}`} onClick={()=>tog(d.id)}/>
+                </div>
+                <div className="dc-name">{d.name}</div>
+                <div className={`dc-val ${togs[d.id]?"on":""}`}>{togs[d.id]?d.val:"Off"}</div>
+              </div>
+            ))}
+          </div>
+          <div className="robo fu">
+            <div className="robo-em">🤖</div>
+            <div className="robo-info">
+              <div className="robo-name">Roborock Vacuum</div>
+              <div className="robo-sub">{roboOn?"Cleaning · Living Room":"Docked · Ready"}</div>
+              <div className="robo-bat">⚡ 94% charged</div>
+            </div>
+            <div className="robo-btns">
+              <button className="rb rb-go" onClick={()=>setRoboOn(!roboOn)}>{roboOn?"⏸ Pause":"▶ Start"}</button>
+              <button className="rb rb-dock">⬇ Dock</button>
+            </div>
+          </div>
+
+          {/* FINANCE */}
+          <div className="sec fu"><div className="sec-lbl">Spending · May 2026</div></div>
+          <div className="fin3 fu">
+            <div className="fcard">
+              <div className="fc-l">Total</div>
+              <div className="fc-v">$3,842</div>
+              <div className="fc-s">of $5,000</div>
+              <div className="fc-d up">↑ 8% Apr</div>
+            </div>
+            <div className="fcard">
+              <div className="fc-l">Grocery</div>
+              <div className="fc-v" style={{color:"var(--goldf)"}}>$487</div>
+              <div className="fc-s">4 trips</div>
+              <div className="fc-d dn">↓ 3% Apr</div>
+            </div>
+            <div className="fcard">
+              <div className="fc-l">Amazon</div>
+              <div className="fc-v" style={{color:"var(--bluef)"}}>$312</div>
+              <div className="fc-s">7 orders</div>
+              <div className="fc-d up">↑ 12% Apr</div>
+            </div>
+          </div>
+
+          <div className="sec fu"><div className="sec-lbl">Credit Cards · Monarch</div></div>
+          <div className="cc-list fu">
+            {CARDS.map((c,i)=>(
+              <div key={i} className="cc">
+                <div className="cc-ico" style={{background:`${c.col}14`}}>{c.em}</div>
+                <div>
+                  <div className="cc-n">{c.name}</div>
+                  <div className="cc-d">Due {c.due}</div>
+                  <div className={`tag ${c.auto?"tag-on":"tag-off"}`}>{c.auto?"AutoPay ON":"AutoPay OFF"}</div>
+                </div>
+                <div className="cc-r">
+                  <div className="cc-a" style={{color:c.col}}>{c.amt}</div>
+                  <div className={`dchip ${dc(c.days)}`}>{c.days}d left</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* LOAN OPTIMIZER */}
+          <div className="sec fu"><div className="sec-lbl">Loan Payoff Optimizer</div></div>
+          <div className="loan-card fu">
+            <div className="loan-title">🧮 Debt Payoff Planner</div>
+            <div className="loan-rows">
+              {CARDS.map((c,i)=>(
+                <div key={i} className="loan-row">
+                  <div className="lr-name">{c.name}</div>
+                  <div className="lr-right">
+                    <div className="lr-amt">{c.amt}</div>
+                    <div className="lr-apr">{[19.9,17.9,24.9][i]}%</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="slider-row">
+              <div className="slider-lbl">
+                <span>Extra payment / month</span>
+                <span>${extra}</span>
+              </div>
+              <input type="range" min="0" max="1000" step="50" value={extra} onChange={e=>setExtra(Number(e.target.value))}/>
+            </div>
+            <div className="loan-result">
+              <div className="lr-head">💡 Avalanche strategy recommended</div>
+              <div className="lr-stats">
+                <div className="lrs">
+                  <div className="lrs-v">{months}mo</div>
+                  <div className="lrs-l">Debt Free</div>
+                </div>
+                <div className="lrs">
+                  <div className="lrs-v">${saved.toLocaleString()}</div>
+                  <div className="lrs-l">Interest Saved</div>
+                </div>
+                <div className="lrs">
+                  <div className="lrs-v" style={{color:"var(--goldf)"}}>$4,179</div>
+                  <div className="lrs-l">Total Debt</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* PURCHASE ADVISOR */}
+          <div className="sec fu"><div className="sec-lbl">AI Purchase Advisor</div></div>
+          <div className="adv fu">
+            <div className="adv-em">🛍️</div>
+            <div className="adv-t">Should I Buy This?</div>
+            <div className="adv-s">Scan a barcode, enter price, or snap a receipt.<br/>Claude checks budget, pantry & order history.</div>
+            <div className="adv-modes">
+              <div className="adv-m">📸 Scan</div>
+              <div className="adv-m">⌨️ Type</div>
+              <div className="adv-m">🧾 Receipt</div>
+            </div>
+          </div>
+          <div className="verdicts fu" style={{marginTop:10}}>
+            <div className="vcard">
+              <div className="vbadge vgo">✅ GO</div>
+              <div>
+                <div className="vp">Kirkland Olive Oil · Costco</div>
+                <div className="vpr">$14.99 · Good price (avg $17)</div>
+                <div className="vrs">
+                  <div className="vr">Grocery budget: $180 remaining</div>
+                  <div className="vr">Last bought 38 days ago — due for restock</div>
+                  <div className="vr">Nutri-Score B · Healthy ✓</div>
+                </div>
+              </div>
+            </div>
+            <div className="vcard">
+              <div className="vbadge vno">🔴 NO</div>
+              <div>
+                <div className="vp">Nintendo Switch Game</div>
+                <div className="vpr">$69.99 · Entertainment</div>
+                <div className="vrs">
+                  <div className="vr">Entertainment over budget by $42</div>
+                  <div className="vr">Chase due in 4 days — low buffer</div>
+                  <div className="vr">Similar Amazon order 2 weeks ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* RECEIPT SCANNER */}
+          <div className="sec fu"><div className="sec-lbl">Receipt Scanner</div></div>
+          <div className="scan fu">
+            <div className="scan-em">📸</div>
+            <div className="scan-t">Tap to Scan Receipt</div>
+            <div className="scan-s">AI extracts store · items · prices · category<br/>Auto-updates pantry + nutrition scores</div>
+          </div>
+          <div className="sec" style={{paddingTop:12}}><div className="sec-lbl">Recent Receipts</div></div>
+          <div className="rxs fu">
+            {RECEIPTS.map((r,i)=>(
+              <div key={i} className="rx">
+                <div className="rx-ic">{r.em}</div>
+                <div>
+                  <div className="rx-s">{r.store}</div>
+                  <div className="rx-d">{r.date}</div>
+                  <div className="rx-c">{r.cat}</div>
+                </div>
+                <div className="rx-a">{r.amt}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* PANTRY */}
+          <div className="sec fu"><div className="sec-lbl">Pantry · Nutrition Scores</div></div>
+          <div className="pantry-score fu">
+            <div className="ps-circle">
+              <div className="ps-num">67</div>
+              <div className="ps-den">/100</div>
+            </div>
+            <div>
+              <div className="ps-title">Pantry Health Score</div>
+              <div className="ps-sub">High sodium dragging score.<br/>Swap white bread → +8 pts</div>
+            </div>
+          </div>
+          <div style={{height:8}}/>
+          <div className="pans fu">
+            {PANTRY.map((p,i)=>(
+              <div key={i} className={`pan p-${p.type}`}>
+                <div style={{flex:1}}>
+                  <div className="pan-name">{p.name}</div>
+                  <div className="pan-sub">{p.sub}</div>
+                </div>
+                <div className="pan-score">
+                  <div className="pan-sn" style={{color:p.sc}}>{p.score}</div>
+                  <div className="pan-sl">score</div>
+                </div>
+                <div className={`pbadge pb-${p.type}`}>{p.type==="low"?"Restock":p.type==="soon"?"Soon":"Good"}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* AMAZON RETURNS */}
+          <div className="sec fu"><div className="sec-lbl">Amazon Return Tracker</div></div>
+          <div className="ret-list fu">
+            {RETURNS.map((r,i)=>(
+              <div key={i} className="ret">
+                <div className="ret-ic">{r.em}</div>
+                <div style={{flex:1}}>
+                  <div className="ret-name">{r.name}</div>
+                  <div className="ret-sub">{r.sub}</div>
+                </div>
+                <div className={`ret-badge ret-${r.type}`}>{r.badge}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* DOCUMENT VAULT */}
+          <div className="sec fu"><div className="sec-lbl">Document Vault · Google Drive</div></div>
+          <div className="vault-grid fu">
+            {DOCS.map((d,i)=>(
+              <div key={i} className={`vc ${d.st==="exp"?"exp":""}`}>
+                <div className="vc-top">
+                  <div className="vc-em">{d.em}</div>
+                  <div className={`vc-st ${d.st==="ok"?"st-ok":"st-exp"}`}>{d.st==="ok"?"Valid":"Expiring"}</div>
+                </div>
+                <div className="vc-n">{d.name}</div>
+                <div className="vc-s">{d.sub}</div>
+                <div className="vc-e">{d.exp}</div>
+              </div>
+            ))}
+            <div className="vc-add">
+              <div className="vc-add-em">＋</div>
+              <div className="vc-add-t">Add Doc</div>
+            </div>
+          </div>
+
+          {/* TAX ASSISTANT */}
+          <div className="sec fu"><div className="sec-lbl">Tax Assistant · 2025</div></div>
+          <div className="tax-card fu">
+            <div className="tax-hd">
+              <div>
+                <div className="tax-title">🧾 Tax Estimator</div>
+                <div className="tax-year">Upload docs to Drive → we read everything</div>
+              </div>
+              <div className="tax-badge">~Est.</div>
+            </div>
+            <div className="tax-rows">
+              <div className="tax-row"><div className="tax-lbl">💼 Pooja W2</div><div className="tax-val">$XXX,XXX</div></div>
+              <div className="tax-row"><div className="tax-lbl">💼 Mohan W2</div><div className="tax-val">$XXX,XXX</div></div>
+              <div className="tax-row"><div className="tax-lbl">📈 Dividends</div><div className="tax-val">$X,XXX</div></div>
+              <div className="tax-row"><div className="tax-lbl">🏦 Interest</div><div className="tax-val">$XXX</div></div>
+              <div className="tax-divider"/>
+              <div className="tax-row"><div className="tax-lbl" style={{color:"var(--text)",fontWeight:700}}>Total Withheld</div><div className="tax-val" style={{color:"var(--bluef)"}}>$XX,XXX</div></div>
+            </div>
+            <div className="tax-result">
+              <div className="tr-lbl">Estimated Refund</div>
+              <div className="tr-amt">+$X,XXX</div>
+              <div className="tr-sub">Upload docs to Drive for real estimate</div>
+            </div>
+            <div className="tax-flags">
+              <div className="tf"><div className="tf-dot tf-ok"/><span>W2s uploaded ✓</span></div>
+              <div className="tf"><div className="tf-dot tf-warn"/><span>Fidelity 1099 — not yet uploaded</span></div>
+              <div className="tf"><div className="tf-dot tf-miss"/><span>Betterment 1099 — missing</span></div>
+              <div className="tf"><div className="tf-dot tf-warn"/><span>India transfers — check FBAR if &gt;$10K</span></div>
+            </div>
+          </div>
+
+          {/* HEALTH */}
+          <div className="sec fu"><div className="sec-lbl">Health Today</div></div>
+          <div className="health2 fu">
+            <div className="hc hcp">
+              <div className="hc-hd"><div className="hc-av">P</div><div className="hc-name">Pooja</div></div>
+              <div className="hc-dev">Garmin Watch</div>
+              <div className="hc-stats">
+                {HEALTH_P.map((h,i)=>(
+                  <div key={i} className="hcs">
+                    <div className="hcs-l">{h.em} {h.lbl}</div>
+                    <div className="hcs-v" style={{color:h.col}}>{h.val}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="hc hcm">
+              <div className="hc-hd"><div className="hc-av">M</div><div className="hc-name">Mohan</div></div>
+              <div className="hc-dev">Apple Watch</div>
+              <div className="hc-stats">
+                {HEALTH_M.map((h,i)=>(
+                  <div key={i} className="hcs">
+                    <div className="hcs-l">{h.em} {h.lbl}</div>
+                    <div className="hcs-v" style={{color:h.col}}>{h.val}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* TRAVEL */}
+          <div className="sec fu"><div className="sec-lbl">Upcoming Trips</div></div>
+          <div className="trips fu">
+            {TRIPS.map((t,i)=>(
+              <div key={i} className="trip">
+                <div className="trip-em">{t.em}</div>
+                <div><div className="trip-n">{t.dest}</div><div className="trip-d">{t.dates}</div></div>
+                <div className="trip-b">{t.days}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* KID'S GROWTH */}
+          <div className="sec fu"><div className="sec-lbl">Kid's Growth Tracker</div></div>
+          <div className="growth-card fu">
+            <div className="g-hd">
+              <div className="g-title">🧒 Growth Log</div>
+              <div className="g-add">+ Log Entry</div>
+            </div>
+            <div className="g-stats">
+              <div className="g-stat">
+                <div className="g-val" style={{color:"var(--bluef)"}}>3'9"</div>
+                <div className="g-lbl">Height</div>
+                <div className="g-delta dn">↑ +1" since Jan</div>
+              </div>
+              <div className="g-stat">
+                <div className="g-val" style={{color:"var(--greenf)"}}>49 lbs</div>
+                <div className="g-lbl">Weight</div>
+                <div className="g-delta dn">↑ +2 lbs since Jan</div>
+              </div>
+              <div className="g-stat">
+                <div className="g-val" style={{color:"var(--purplef)"}}>6</div>
+                <div className="g-lbl">Entries</div>
+                <div className="g-delta" style={{color:"var(--t2)"}}>since Jan 2026</div>
+              </div>
+            </div>
+            <div className="g-chart">
+              {GROWTH_DATA.map((v,i)=>(
+                <div key={i} className="g-bar" style={{
+                  height:`${(v/maxG)*100}%`,
+                  background: i===GROWTH_DATA.length-1
+                    ? "linear-gradient(180deg, var(--blue), var(--teal))"
+                    : "var(--s3)"
+                }}/>
+              ))}
+            </div>
+            <div className="g-chart-lbl">
+              {GROWTH_LABELS.map((l,i)=><div key={i} className="g-cl">{l}</div>)}
+            </div>
+          </div>
+
+          {/* SUBSCRIPTIONS */}
+          <div className="sec fu"><div className="sec-lbl">Subscriptions · Renewing Soon</div></div>
+          <div className="subs fu">
+            {SUBS.map((s,i)=>(
+              <div key={i} className="sub">
+                <div className="sub-em">{s.em}</div>
+                <div style={{flex:1}}><div className="sub-n">{s.name}</div><div className="sub-d">{s.date}</div></div>
+                <div className="sub-a">{s.amt}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* XOOM */}
+          <div className="sec fu"><div className="sec-lbl">India Transfer · Xoom</div></div>
+          <div className="xoom fu">
+            <div className="xoom-em">🇮🇳</div>
+            <div className="xoom-info">
+              <div className="xoom-t">Monthly Family Transfer</div>
+              <div className="xoom-s">Reminder on 1st of every month</div>
+            </div>
+            <div className="xoom-badge">🔔 Today</div>
+          </div>
+
+          <div className="spacer"/>
+        </div>
+
+        {/* BOTTOM NAV */}
+        <div className="bnav">
+          {NAV.map((n,i)=>(
+            <div key={i} className={`bn ${nav===i?"on":""}`} onClick={()=>setNav(i)}>
+              <div className="bn-em">{n.em}</div>
+              <div className="bn-l">{n.lbl}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Secrets & credentials — NEVER commit these
+backend/credentials.json
+backend/token.pickle
+backend/.env
+backend-alexa/.env
+backend-alexa/.alexa-session.json
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Expo / React Native
+frontend/FamilyOSApp/.expo/
+frontend/FamilyOSApp/android/
+frontend/FamilyOSApp/ios/
+frontend/FamilyOSApp/dist/
+frontend/FamilyOSApp/web-build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
